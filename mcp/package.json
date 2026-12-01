@@ -1,0 +1,36 @@
+{
+  "name": "darkradar-mcp",
+  "version": "0.8.0",
+  "description": "DarkRadar MCP server — infostealer / data-breach intelligence for Claude and other MCP clients. Free masked search (domain, email, username, IP, HWID) plus key-scoped DarkRadar Intelligence product tools (Corporate, 360, Watch, Hunter) and a free threat intelligence glossary, infostealer family profiles and case studies. Runs locally; secrets are masked server-side.",
+  "type": "module",
+  "bin": {
+    "darkradar-mcp": "src/index.mjs"
+  },
+  "main": "src/index.mjs",
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "osint",
+    "infostealer",
+    "threat-intelligence",
+    "darkradar",
+    "data-breach"
+  ],
+  "author": "DarkRadar",
+  "homepage": "https://darkradar.com",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "zod": "^4.6.7"
+  }
+}
