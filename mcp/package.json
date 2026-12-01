@@ -1,6 +1,6 @@
 {
   "name": "darkradar-mcp",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "DarkRadar MCP server — infostealer / data-breach intelligence for Claude and other MCP clients. Free masked search (domain, email, username, IP, HWID) plus key-scoped DarkRadar Intelligence product tools (Corporate, 360, Watch, Hunter) and a free threat intelligence glossary, infostealer family profiles and case studies. Runs locally; secrets are masked server-side.",
   "type": "module",
   "bin": {

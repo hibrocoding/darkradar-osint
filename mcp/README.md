@@ -13,7 +13,7 @@ Query a domain, email, username, IP or HWID against DarkRadar's infostealer data
 
 | Tool | Free (no key) | With `DARKRADAR_API_KEY` |
 |---|---|---|
-| `search_domain` | Record range, share of employee / user / third-party credentials, last seen month, yearly trend | Exact counts, stealer families, antivirus coverage, affected apps, third-party exposure |
+| `search_domain` | Exact counts of employee / user / third-party credentials, last compromise dates, top stealer families, yearly trend | Exact counts, stealer families, antivirus coverage, affected apps, third-party exposure |
 | `search_email` | Found or not, last seen month, range of saved logins on the device, stealer family | Masked records |
 | `search_username` | Found or not, last seen month, stealer family | Masked details |
 | `search_ip` | — | Events associated with an IP: OS, antivirus, stealer family, first-seen, service count |

@@ -11,7 +11,7 @@ const KAYNAK = { name: 'Dark Radar', url: 'https://darkradar.com', details: 'htt
 
 const YANITLAR = {
   email: [200, { success: true, data: { level: 'teaser', searchType: 'email', found: true, lastSeen: '2026-10', services: '100-999', stealerFamily: 'Lumma', privacyNote: true, source: KAYNAK } }],
-  domain: [200, { success: true, data: { level: 'teaser', searchType: 'domain', found: true, range: '1000+', categories: { employee: 0, user: 10, thirdParty: 90 }, lastSeen: '2026-11', trend: { yillar: [{ yil: 2025, adet: 276 }, { yil: 2026, adet: 0 }] }, sample: { identity: 'a***@example.com' }, source: KAYNAK } }],
+  domain: [200, { success: true, data: { level: 'teaser', searchType: 'domain', found: true, range: '1000+', counts: { total: 1234, employees: 0, users: 120, thirdParties: 1114 }, categories: { employee: 0, user: 10, thirdParty: 90 }, lastSeen: '2026-11', lastUser: '2026-11-26', families: [{ name: 'LUMMAC', share: 32 }], trend: { yillar: [{ yil: 2025, adet: 276 }, { yil: 2026, adet: 0 }] }, sample: { identity: 'a***@example.com' }, source: KAYNAK } }],
   ip: [403, { success: false, message: 'x', error: { errorCode: 'LOGIN_REQUIRED', details: { type: 'login_required' } } }],
 };
 
@@ -55,7 +55,9 @@ test('alan adı özeti: aralık, kategori payları, yıllar', async () => {
   const { sunucu, adres } = await sahteApi();
   try {
     const metin = await araciCagir(adres, 'search_domain', { domain: 'example.com' });
-    assert.match(metin, /1000\+ records/);
+    assert.match(metin, /1,234 — employees 0/);
+    assert.match(metin, /users 2026-11-26/);
+    assert.match(metin, /LUMMAC \(32%\)/);
     assert.match(metin, /third-party sites 90%/);
     assert.match(metin, /2025: 276/);
     assert.doesNotMatch(metin, /2026: 0/);

@@ -34,7 +34,7 @@ const REDACT_NOTE =
  */
 function headers({ product = false } = {}) {
   const h = {
-    'User-Agent': 'darkradar-mcp/0.8.0',
+    'User-Agent': 'darkradar-mcp/0.8.1',
     Accept: 'application/json',
     'Accept-Language': process.env.DARKRADAR_LANG || 'en',
   };
@@ -182,11 +182,19 @@ function summarizeTeaser(searchType, value, d) {
   const lines = [`# ${label}: ${value} — Dark Radar Infostealer Intelligence (free summary)`, ''];
   if (searchType === 'domain') {
     const c = d.categories || {};
+    const k = d.counts;
     lines.push(
-      `- **Status:** Compromised credentials found — ${d.range || '-'} records`,
+      k
+        ? `- **Compromised credentials:** ${num(k.total)} — employees ${num(k.employees)} · users ${num(k.users)} · on third-party sites ${num(k.thirdParties)}`
+        : `- **Status:** Compromised credentials found — ${d.range || '-'} records`,
       `- **Share by category:** employees ${num(c.employee)}% · users ${num(c.user)}% · third-party sites ${num(c.thirdParty)}%`,
-      `- **Last seen:** ${d.lastSeen || '-'}`,
+      d.lastEmployee || d.lastUser
+        ? `- **Last compromise:** employees ${d.lastEmployee || '-'} · users ${d.lastUser || '-'}`
+        : `- **Last seen:** ${d.lastSeen || '-'}`,
     );
+    if (Array.isArray(d.families) && d.families.length) {
+      lines.push(`- **Stealer families:** ${d.families.map((f) => `${f.name} (${f.share}%)`).join(', ')}`);
+    }
     const years = (d.trend?.yillar || []).filter((y) => y.adet > 0);
     if (years.length) lines.push(`- **Records by year:** ${years.map((y) => `${y.yil}: ${num(y.adet)}`).join(' · ')}`);
     if (d.sample?.identity) lines.push(`- **Sample (masked):** ${d.sample.identity}`);
@@ -226,7 +234,8 @@ function rateLimitText(rate = {}) {
     when = h > 0 ? ` Resets in ~${h}h ${mins % 60}m.` : ` Resets in ~${mins}m.`;
   }
   const quota = rate.limit ? ` (${rate.limit} queries per IP / 24h)` : '';
-  return `⏳ Daily free query limit reached${quota}.${when} For a higher limit, use an API key / paid access.`;
+  const signup = rate.signupUrl ? ` Create an account to keep searching: ${rate.signupUrl}` : ' For a higher limit, use an API key.';
+  return `⏳ Daily free search limit reached${quota}.${when}${signup}`;
 }
 
 function toText(searchType, value, r) {
@@ -474,11 +483,11 @@ function registerProductTools(products) {
 }
 
 // ---------------------------------------------------------------------------
-const server = new McpServer({ name: 'darkradar-osint', version: '0.8.0' });
+const server = new McpServer({ name: 'darkradar-osint', version: '0.8.1' });
 
 server.tool(
   'search_domain',
-  "Infostealer / data-breach intelligence for a domain. Free without a key: record range, share of employee / user / third-party credentials, last seen month and yearly trend. With DARKRADAR_API_KEY: exact counts, stealer families, antivirus coverage, affected apps and third-party exposure. e.g. 'hp.com'.",
+  "Infostealer / data-breach intelligence for a domain. Free without a key: exact counts of employee / user / third-party credentials, last compromise dates, top stealer families and yearly trend. With DARKRADAR_API_KEY: exact counts, stealer families, antivirus coverage, affected apps and third-party exposure. e.g. 'hp.com'.",
   { domain: z.string().describe("Domain to query, e.g. 'example.com'") },
   async ({ domain }) => entityQuery('domain', domain.trim().toLowerCase()),
 );

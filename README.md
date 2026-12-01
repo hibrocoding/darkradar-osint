@@ -41,6 +41,9 @@ curl "https://api.darkradar.com/api/data?searchType=username&searchValue=johndoe
 | `services` | email, username | Range of saved logins on the infected device |
 | `stealerFamily` | email, username | Malware family, or `null` |
 | `range` | domain | Range of records: `1-9`, `10-99`, `100-999`, `1000+` |
+| `counts` | domain | Exact counts: total, employee, user and third-party-site accounts |
+| `lastEmployee`, `lastUser` | domain | Last compromise day for employee and user accounts (`YYYY-MM-DD`) |
+| `families` | domain | Most common malware families and their percentage share |
 | `categories` | domain | Percentage share of employee, user and third-party accounts |
 | `trend` | domain | Record counts by year and month |
 | `source` | all | Source name, address and details link |
@@ -53,7 +56,7 @@ When you display a result, credit it with `source.name` and `source.url`.
 | `200` | Summary returned; `found: false` when there is no record |
 | `403 LOGIN_REQUIRED` | This search type needs an API key (IP, hardware ID) |
 | `403` | This value cannot be searched |
-| `429` | Daily limit for your IP address reached; `error.details.resetAt` gives the reset time |
+| `429` | Daily limit for your IP address reached; `error.details.resetAt` gives the reset time, `error.details.signupUrl` the sign-up address |
 
 Examples: [`examples/check.py`](examples/check.py) · [`examples/check.mjs`](examples/check.mjs)
 
