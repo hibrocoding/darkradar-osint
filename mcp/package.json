@@ -28,6 +28,12 @@
   ],
   "author": "DarkRadar",
   "homepage": "https://darkradar.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hibrocoding/darkradar-osint.git",
+    "directory": "mcp"
+  },
+  "bugs": "https://github.com/hibrocoding/darkradar-osint/issues",
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
