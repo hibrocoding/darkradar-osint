@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.darkradar/mcp",
+  "title": "Dark Radar",
+  "description": "Check if a domain, email or username appears in infostealer logs (free masked summary).",
+  "websiteUrl": "https://darkradar.com/docs/mcp",
+  "repository": {
+    "url": "https://github.com/hibrocoding/darkradar-osint",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "version": "0.8.3",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "darkradar-mcp",
+      "version": "0.8.3",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "DARKRADAR_API_KEY",
+          "description": "Optional Dark Radar API key. Without it, lookups return the free masked summary.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
