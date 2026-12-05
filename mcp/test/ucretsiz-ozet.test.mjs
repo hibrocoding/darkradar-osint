@@ -12,6 +12,7 @@ const KAYNAK = { name: 'Dark Radar', url: 'https://darkradar.com', details: 'htt
 const YANITLAR = {
   email: [200, { success: true, data: { level: 'teaser', searchType: 'email', found: true, lastSeen: '2026-10', services: '100-999', stealerFamily: 'Lumma', privacyNote: true, source: KAYNAK } }],
   domain: [200, { success: true, data: { level: 'teaser', searchType: 'domain', found: true, range: '1000+', counts: { total: 1234, employees: 0, users: 120, thirdParties: 1114 }, categories: { employee: 0, user: 10, thirdParty: 90 }, lastSeen: '2026-11', lastUser: '2026-11-26', families: [{ name: 'LUMMAC', share: 32 }], trend: { yillar: [{ yil: 2025, adet: 276 }, { yil: 2026, adet: 0 }] }, sample: { identity: 'a***@example.com' }, source: KAYNAK } }],
+  username: [200, { success: true, data: { level: 'trial', searchType: 'username', found: true, lastSeen: '2026-11', services: '100-999', stealerFamily: 'REMUS', lastSeenDate: '2026-11-23', servicesCount: 263, source: KAYNAK } }],
   ip: [403, { success: false, message: 'x', error: { errorCode: 'LOGIN_REQUIRED', details: { type: 'login_required' } } }],
 };
 
@@ -70,5 +71,15 @@ test('anahtarsız IP: politika engeli değil, anahtar gerekli mesajı', async ()
     const metin = await araciCagir(adres, 'search_ip', { ip: '8.8.8.8' });
     assert.match(metin, /needs a Dark Radar API key/);
     assert.doesNotMatch(metin, /blocked by policy/);
+  } finally { sunucu.close(); }
+});
+
+test('deneme anahtarı yanıtı: kesin gün ve sayı gösterilir', async () => {
+  const { sunucu, adres } = await sahteApi();
+  try {
+    const metin = await araciCagir(adres, 'search_username', { username: 'johndoe' });
+    assert.match(metin, /\(trial\)/);
+    assert.match(metin, /Last compromise:\*\* 2026-11-23/);
+    assert.match(metin, /device:\*\* 263/);
   } finally { sunucu.close(); }
 });

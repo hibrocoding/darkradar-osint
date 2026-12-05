@@ -34,7 +34,7 @@ const REDACT_NOTE =
  */
 function headers({ product = false } = {}) {
   const h = {
-    'User-Agent': 'darkradar-mcp/0.8.1',
+    'User-Agent': 'darkradar-mcp/0.8.3',
     Accept: 'application/json',
     'Accept-Language': process.env.DARKRADAR_LANG || 'en',
   };
@@ -68,6 +68,7 @@ async function apiGet(path) {
   const body = await res.json().catch(() => ({}));
   if (res.status === 403) {
     if (body.error?.errorCode === 'LOGIN_REQUIRED') return { keyRequired: true };
+    if (body.error?.errorCode === 'TRIAL_NOT_ALLOWED') return { keyRequired: true, trial: true };
     return { blocked: true, reason: msg(body) };
   }
   if (res.status === 429) return { rateLimited: true, rate: body.error?.details || {} };
@@ -214,11 +215,37 @@ function summarizeTeaser(searchType, value, d) {
   return lines.join('\n') + (searchType === 'domain' ? '' : REMEDIATION) + REDACT_NOTE;
 }
 
+// Trial key answers (`level: "trial"`): domain → exact counts + last 10 records; email/username → summary + exact day/count.
+function summarizeTrial(searchType, value, d) {
+  if (searchType !== 'domain') {
+    const base = summarizeTeaser(searchType, value, d);
+    const extra = [
+      d.lastSeenDate ? `- **Last compromise:** ${d.lastSeenDate}` : null,
+      d.servicesCount != null ? `- **Saved logins on the infected device:** ${num(d.servicesCount)}` : null,
+    ].filter(Boolean);
+    return base.replace(/(\n- \*\*Stealer family:\*\*[^\n]*)/, `$1\n${extra.join('\n')}`).replace(' (free summary)', ' (trial)');
+  }
+  const s = d.stats || {};
+  const lines = [
+    `# Domain: ${value} — Dark Radar Infostealer Intelligence (trial)`,
+    '',
+    `- **Compromised credentials:** ${num(s.totalCompromised)} — employees ${num(s.employees)} · users ${num(s.users)} · on third-party sites ${num(s.thirdParties)}`,
+  ];
+  if (d.lastEmployee || d.lastUser) lines.push(`- **Last compromise:** employees ${d.lastEmployee || '-'} · users ${d.lastUser || '-'}`);
+  if (Array.isArray(d.families) && d.families.length) lines.push(`- **Stealer families:** ${d.families.map((f) => `${f.name} (${f.share}%)`).join(', ')}`);
+  if (Array.isArray(d.recent) && d.recent.length) {
+    lines.push('', '**Latest records (masked):**');
+    for (const r of d.recent) lines.push(`- ${r.date} · ${r.category} · ${r.source || '-'}`);
+  }
+  return lines.join('\n') + REDACT_NOTE;
+}
+
 function summarize(searchType, value, data) {
   if (!data || (typeof data === 'object' && (data.found === false || Object.keys(data).length === 0))) {
     return `No records found for "${value}" in the Dark Radar database.`;
   }
   if (data.level === 'teaser') return summarizeTeaser(searchType, value, data);
+  if (data.level === 'trial') return summarizeTrial(searchType, value, data);
   if (searchType === 'domain') return summarizeDomain(value, data);
   return summarizeEntity(searchType, value, data);
 }
@@ -240,6 +267,7 @@ function rateLimitText(rate = {}) {
 
 function toText(searchType, value, r) {
   if (r.keyRequired) {
+    if (r.trial) return `🔑 ${searchType.toUpperCase()} search is not included in the trial key. Domain, email and username searches are.`;
     return `🔑 ${searchType.toUpperCase()} search needs a Dark Radar API key (set DARKRADAR_API_KEY). Free searches without a key: domain, email, username.`;
   }
   if (r.blocked) return `⛔ This target cannot be queried (blocked by policy).${r.reason ? ' Reason: ' + r.reason : ''}`;
@@ -483,7 +511,7 @@ function registerProductTools(products) {
 }
 
 // ---------------------------------------------------------------------------
-const server = new McpServer({ name: 'darkradar-osint', version: '0.8.1' });
+const server = new McpServer({ name: 'darkradar-osint', version: '0.8.3' });
 
 server.tool(
   'search_domain',
