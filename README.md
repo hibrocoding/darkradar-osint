@@ -8,6 +8,9 @@ details stolen from infected machines. This repository contains the MCP server a
 - Website: https://darkradar.com
 - Free search API docs: https://darkradar.com/docs/free-api
 - MCP docs: https://darkradar.com/docs/mcp
+- Glama: https://glama.ai/mcp/servers/hibrocoding/darkradar-osint
+
+[![Dark Radar MCP server on Glama](https://glama.ai/mcp/servers/hibrocoding/darkradar-osint/badges/card.svg)](https://glama.ai/mcp/servers/hibrocoding/darkradar-osint)
 
 ## Free search API
 
